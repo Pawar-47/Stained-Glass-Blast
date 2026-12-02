@@ -154,7 +154,6 @@ class GameEngine {
         val gained = piece.capacity + lineScore + multiLineBonus + comboBonus
         val totalLines = state.totalLinesCleared + lineCount
         val newLevel = 1 + totalLines / LINES_PER_LEVEL
-        val levelsGained = newLevel - state.level
         val boosters = state.boosters.copy(
             hammerCharges = state.boosters.hammerCharges + (state.level until newLevel).count { it % 2 == 1 },
             flushCharges = state.boosters.flushCharges + (state.level until newLevel).count { it % 3 == 2 }
