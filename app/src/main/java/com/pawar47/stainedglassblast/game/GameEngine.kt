@@ -21,7 +21,7 @@ class GameEngine {
             firstId = nextId
         )
         nextId += tray.size
-        return GameState(
+        val initial = GameState(
             board = List(GameState.BOARD_CELL_COUNT) { null },
             bottles = bottles,
             tray = tray,
@@ -34,6 +34,7 @@ class GameEngine {
             randomState = random.state,
             nextPieceId = nextId
         )
+        return protectSoftLock(initial).first
     }
 
     fun transition(state: GameState, command: GameCommand): GameTransition {
@@ -233,17 +234,50 @@ class GameEngine {
     }
 
     private fun finish(state: GameState, priorEvents: List<GameEvent>): GameTransition {
-        val hammerCanRecover = state.boosters.hammerCharges > 0 && state.board.any { it != null }
-        val flushCanRecover = state.boosters.flushCharges > 0 &&
-            state.tray.any { piece -> piece != null && !piece.isComplete }
-        val gameOver = !hasAnyLegalPlacement(state) &&
-            !hasAnyLegalPour(state) &&
+        val (protectedState, softLockEvent) = protectSoftLock(state)
+        val hammerCanRecover = protectedState.boosters.hammerCharges > 0 &&
+            protectedState.board.any { it != null }
+        val flushCanRecover = protectedState.boosters.flushCharges > 0 &&
+            protectedState.tray.any { piece -> piece != null && !piece.isComplete }
+        val gameOver = !hasAnyLegalPlacement(protectedState) &&
+            !hasAnyLegalPour(protectedState) &&
             !hammerCanRecover &&
             !flushCanRecover
-        val next = state.copy(isGameOver = gameOver)
+        val next = protectedState.copy(isGameOver = gameOver)
         val events = priorEvents.toMutableList()
+        if (softLockEvent != null) events += softLockEvent
         if (gameOver) events += GameEvent.GameOver
         return GameTransition(next, events)
+    }
+
+    /**
+     * Last-resort fairness guard: only intervene when no bottle can pour into
+     * any unfinished mould. It exposes a compatible colour at one bottle top;
+     * hidden layers are never changed or skipped.
+     */
+    private fun protectSoftLock(state: GameState): Pair<GameState, GameEvent.SoftLockPrevented?> {
+        if (hasAnyLegalPour(state)) return state to null
+        val targetSlot = state.tray.indices.firstOrNull { slot ->
+            val piece = state.tray[slot]
+            piece != null && !piece.isComplete
+        } ?: return state to null
+
+        val targetPiece = state.tray[targetSlot]!!
+        val random = SeededRandom(state.randomState)
+        val targetColor = targetPiece.color
+            ?: GlassColor.entries[random.nextInt(GlassColor.entries.size)]
+        val bottleId = random.nextInt(state.bottles.size)
+        val bottle = state.bottles[bottleId]
+        val layers = bottle.layers.toMutableList()
+        if (layers.isEmpty()) {
+            layers += targetColor
+        } else {
+            layers[layers.lastIndex] = targetColor
+        }
+        val bottles = state.bottles.toMutableList()
+        bottles[bottleId] = Bottle(bottleId, layers)
+        return state.copy(bottles = bottles, randomState = random.state) to
+            GameEvent.SoftLockPrevented(bottleId, targetSlot, targetColor)
     }
 
     private fun invalid(state: GameState, reason: String) =
