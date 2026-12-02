@@ -234,7 +234,8 @@ class GameEngine {
 
     private fun finish(state: GameState, priorEvents: List<GameEvent>): GameTransition {
         val hammerCanRecover = state.boosters.hammerCharges > 0 && state.board.any { it != null }
-        val flushCanRecover = state.boosters.flushCharges > 0
+        val flushCanRecover = state.boosters.flushCharges > 0 &&
+            state.tray.any { piece -> piece != null && !piece.isComplete }
         val gameOver = !hasAnyLegalPlacement(state) &&
             !hasAnyLegalPour(state) &&
             !hammerCanRecover &&
