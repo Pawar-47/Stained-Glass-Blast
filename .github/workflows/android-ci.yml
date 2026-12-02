@@ -1,10 +1,10 @@
 name: Android Build and Unit Tests
 
 on:
-  workflow_dispatch:
-  pull_request:
+  push:
     branches:
-      - main
+      - feature/game-core-foundation
+  workflow_dispatch:
 
 concurrency:
   group: android-ci-${{ github.event.pull_request.head.ref || github.ref }}
