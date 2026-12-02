@@ -88,6 +88,7 @@ sealed interface GameEvent {
     data class LinesCleared(val rows: List<Int>, val columns: List<Int>, val cells: List<Int>) : GameEvent
     data class LevelAdvanced(val newLevel: Int) : GameEvent
     data class HammerCleared(val cells: List<Int>) : GameEvent
+    data class SoftLockPrevented(val bottleId: Int, val traySlot: Int, val color: GlassColor) : GameEvent
     data class BottleFlushed(val bottleId: Int) : GameEvent
     data object TrayRefilled : GameEvent
     data object GameOver : GameEvent
