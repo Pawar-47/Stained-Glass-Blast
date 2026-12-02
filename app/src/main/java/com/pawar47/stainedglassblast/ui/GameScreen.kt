@@ -171,7 +171,7 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel()) {
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(12.dp)
                     )
-                    ActionPill("PLAY AGAIN", gameViewModel::startNewGame)
+                    ActionPill("PLAY AGAIN") { gameViewModel.startNewGame() }
                 }
                 if (ui.isPaused) {
                     ActionPill("RESUME", gameViewModel::resume)
