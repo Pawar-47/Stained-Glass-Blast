@@ -45,9 +45,9 @@ The default experience is **Endless Journey**. The visible Level is a lightweigh
 
 ## Refill fairness
 
-When a bottle becomes empty, it receives four new colour units from a controlled generator. The generator uses a balanced colour bag and current board/tray state to avoid long streaks of unavailable colours. It must preserve uncertainty and player planning; it must not simply reveal the exact colour needed for every open mould.
+When a bottle becomes empty, it receives four new colour units from a deterministic, state-seeded generator. A bottle cannot contain a run of more than two identical adjacent colours after a refill. The generator preserves uncertainty and player planning; it must not simply reveal the exact colour needed for every open mould. Future balancing improvements must be covered by deterministic fairness tests before changing this rule.
 
-A move-availability guard runs after each state transition. If the state is genuinely deadlocked, the engine may use a transparent recovery rule (one controlled bottle refresh) before declaring game over. This recovery must be visible and bounded, not an invisible infinite source of convenient colours.
+A move-availability guard runs after each state transition. A limited Flush Bottle booster can refresh a bottle when the player has no useful pour. The engine evaluates remaining legal placements, pours and usable boosters before declaring game over.
 
 ## Scoring and progression (v1 defaults; tune after playtesting)
 

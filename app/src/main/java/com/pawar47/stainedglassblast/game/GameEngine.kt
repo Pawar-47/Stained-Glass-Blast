@@ -234,10 +234,12 @@ class GameEngine {
     }
 
     private fun finish(state: GameState, priorEvents: List<GameEvent>): GameTransition {
+        val hammerCanRecover = state.boosters.hammerCharges > 0 && state.board.any { it != null }
+        val flushCanRecover = state.boosters.flushCharges > 0
         val gameOver = !hasAnyLegalPlacement(state) &&
             !hasAnyLegalPour(state) &&
-            state.boosters.hammerCharges <= 0 &&
-            state.boosters.flushCharges <= 0
+            !hammerCanRecover &&
+            !flushCanRecover
         val next = state.copy(isGameOver = gameOver)
         val events = priorEvents.toMutableList()
         if (gameOver) events += GameEvent.GameOver
