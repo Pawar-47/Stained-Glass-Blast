@@ -115,6 +115,32 @@ class GameEngineTest {
         assertTrue(result.events.single() is GameEvent.InvalidAction)
     }
 
+    @Test
+    fun softLockGuardCreatesACompatiblePourOnlyWhenNoLegalPourExists() {
+        val piece = TrayPiece(
+            id = 1L,
+            shape = GlassShape(listOf(CellOffset(0, 0), CellOffset(0, 1))),
+            color = GlassColor.RUBY,
+            filledUnits = 1
+        )
+        val board = MutableList<GlassColor?>(64) { null }
+        board[0] = GlassColor.CYAN
+        val state = stateWith(
+            board = board,
+            bottleLayers = List(4) { GlassColor.SAPPHIRE },
+            tray = listOf(piece, null, null),
+            hammerCharges = 1,
+            flushCharges = 0
+        )
+
+        assertFalse(engine.hasAnyLegalPour(state))
+        val result = engine.transition(state, GameCommand.UseHammer(0, 0))
+
+        assertTrue(engine.hasAnyLegalPour(result.state))
+        assertTrue(result.events.any { it is GameEvent.SoftLockPrevented })
+        assertEquals(GlassColor.RUBY, result.state.bottles.first { it.topColor == GlassColor.RUBY }.topColor)
+    }
+
     private fun stateWith(
         board: List<GlassColor?> = List(64) { null },
         bottleLayers: List<GlassColor> = List(4) { GlassColor.RUBY },
