@@ -82,7 +82,7 @@ class GameEngine {
             state.tray.indices.any { slot -> canPour(state, bottle, slot) }
         }
 
-    private fun pour(state: GameState, command: GameCommand): GameTransition {
+    private fun pour(state: GameState, command: GameCommand.Pour): GameTransition {
         if (!canPour(state, command.bottleId, command.traySlot)) {
             return invalid(state, "That bottle and glass mould cannot be matched.")
         }
@@ -119,7 +119,7 @@ class GameEngine {
         return finish(next, events)
     }
 
-    private fun place(state: GameState, command: GameCommand): GameTransition {
+    private fun place(state: GameState, command: GameCommand.Place): GameTransition {
         if (!canPlace(state, command.traySlot, command.anchorRow, command.anchorColumn)) {
             return invalid(state, "That glass piece does not fit there.")
         }
@@ -193,7 +193,7 @@ class GameEngine {
         return finish(next, events)
     }
 
-    private fun useHammer(state: GameState, command: GameCommand): GameTransition {
+    private fun useHammer(state: GameState, command: GameCommand.UseHammer): GameTransition {
         if (state.boosters.hammerCharges <= 0) return invalid(state, "No hammer charges remain.")
         if (command.centerRow !in 0 until GameState.BOARD_SIZE ||
             command.centerColumn !in 0 until GameState.BOARD_SIZE
@@ -217,7 +217,7 @@ class GameEngine {
         return finish(next, listOf(GameEvent.HammerCleared(cells)))
     }
 
-    private fun flushBottle(state: GameState, command: GameCommand): GameTransition {
+    private fun flushBottle(state: GameState, command: GameCommand.FlushBottle): GameTransition {
         if (state.boosters.flushCharges <= 0) return invalid(state, "No bottle-flush charges remain.")
         val bottle = state.bottles.getOrNull(command.bottleId)
             ?: return invalid(state, "Choose a valid bottle.")
